@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高潮段小助手｜把「高興」寫出來</title>
+<style>
+  :root{
+    --blue:#4A7FC1; --blue-deep:#2F5E9E; --blue-soft:#EAF2FB; --blue-pale:#F5F9FE;
+    --ink:#1F2D3D; --ink-soft:#5B6B7C; --line:#D6E4F0;
+    --green:#2E8B57; --green-soft:#E7F4EC; --red:#C0392B; --red-soft:#FBECEA;
+    --amber:#B97A16; --amber-soft:#FDF3DF;
+    --font-kai:"Free HK Kai 4700","華康香港標準楷書","Microsoft JhengHei",sans-serif;
+    --font-ui:"Microsoft JhengHei","PingFang HK",sans-serif;
+    --shadow:0 6px 22px rgba(74,127,193,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  body{margin:0;font-family:var(--font-ui);color:var(--ink);
+       background:linear-gradient(160deg,#F7FBFF 0%,#EEF5FC 100%);min-height:100vh;line-height:1.7}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .logo{width:52px;height:52px;border-radius:16px;background:var(--blue);
+        display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+  .logo svg{width:30px;height:30px}
+  h1{font-size:26px;margin:0;letter-spacing:.5px}
+  .sub{font-size:13px;color:var(--ink-soft);margin-top:2px}
+  .badge{margin-left:auto;font-size:12px;color:var(--blue-deep);background:#fff;
+         border:1px solid var(--line);border-radius:999px;padding:7px 14px;white-space:nowrap}
+
+  .steps{display:flex;gap:6px;margin-bottom:18px;overflow-x:auto;padding-bottom:4px}
+  .step-chip{flex:1;min-width:96px;border:1px solid var(--line);background:#fff;border-radius:12px;
+             padding:9px 6px;text-align:center;font-size:12px;color:var(--ink-soft);cursor:pointer;
+             transition:.18s;white-space:nowrap}
+  .step-chip b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}
+  .step-chip.done{background:var(--green-soft);border-color:#BFE3CD;color:var(--green)}
+  .step-chip.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:var(--shadow)}
+  .step-chip.active b{color:#fff}
+
+  .panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+         padding:26px 26px 30px;margin-bottom:18px}
+  .panel[hidden]{display:none}
+  h2{font-size:20px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+  h2 .num{width:30px;height:30px;border-radius:9px;background:var(--blue-soft);color:var(--blue-deep);
+          font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .hint{font-size:13px;color:var(--ink-soft);margin:0 0 18px}
+  .goal{background:var(--blue-pale);border-left:4px solid var(--blue);border-radius:8px;
+        padding:11px 14px;font-size:13px;margin-bottom:18px;color:var(--ink-soft)}
+
+  .examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+  .ex-card{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:13px 12px;
+           cursor:pointer;transition:.18s;text-align:left;font-family:var(--font-ui)}
+  .ex-card:hover{border-color:var(--blue);transform:translateY(-2px)}
+  .ex-card.sel{border-color:var(--blue);background:var(--blue-soft);box-shadow:var(--shadow)}
+  .ex-card .tag{font-size:11px;color:#fff;background:var(--amber);border-radius:999px;
+                padding:2px 9px;display:inline-block;margin-bottom:7px}
+  .ex-card .tag.red{background:var(--red)}
+  .ex-card .tag.blue{background:var(--blue)}
+  .ex-card .tag.green{background:var(--green)}
+  .ex-card .t{font-size:14px;font-weight:700}
+  .ex-card .d{font-size:11px;color:var(--ink-soft);margin-top:3px}
+
+  textarea,input[type=text]{width:100%;font-family:var(--font-kai);font-size:18px;line-height:1.9;
+    color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;
+    background:#fff;resize:vertical;outline:none;transition:.18s}
+  textarea:focus,input[type=text]:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+  label.fl{display:block;font-size:13px;font-weight:700;color:var(--ink-soft);margin:14px 0 7px}
+
+  .toggle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}
+  .toggle{border:1.5px solid var(--line);border-radius:13px;padding:13px 14px;background:#fff;
+          cursor:pointer;transition:.18s;display:flex;gap:11px;align-items:flex-start}
+  .toggle .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);flex:none;
+               display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;
+               font-weight:700;margin-top:2px;transition:.18s}
+  .toggle.on{border-color:var(--green);background:var(--green-soft)}
+  .toggle.on .box{background:var(--green);border-color:var(--green)}
+  .toggle.miss{border-color:var(--red);background:var(--red-soft)}
+  .toggle.miss .box{background:var(--red);border-color:var(--red)}
+  .toggle .tt{font-size:15px;font-weight:700}
+  .toggle .dd{font-size:11px;color:var(--ink-soft);line-height:1.5;margin-top:2px}
+
+  .counter{display:inline-flex;align-items:center;gap:8px;background:var(--blue-soft);color:var(--blue-deep);
+           border-radius:999px;padding:7px 15px;font-size:13px;font-weight:700;margin-bottom:14px}
+
+  .fill-row{border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin-bottom:11px;background:var(--blue-pale)}
+  .fill-row .q{font-size:13px;font-weight:700;color:var(--blue-deep);margin-bottom:7px}
+  .fill-row input{background:#fff;font-size:16px;padding:10px 12px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 10px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;
+        font-size:13px;cursor:pointer;font-family:var(--font-kai);transition:.15s;color:var(--ink)}
+  .chip:hover{border-color:var(--blue);background:var(--blue-soft)}
+  .chip:active{transform:scale(.96)}
+
+  .patterns{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin-bottom:14px}
+  .pat{border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;background:#fff;cursor:pointer;transition:.18s}
+  .pat:hover{border-color:var(--blue);background:var(--blue-soft)}
+  .pat.sel{border-color:var(--blue);background:var(--blue-soft)}
+  .pat .pt{font-size:14px;font-weight:700;color:var(--blue-deep)}
+  .pat .ps{font-family:var(--font-kai);font-size:14px;color:var(--ink-soft);margin-top:5px;line-height:1.6}
+
+  .actions{display:flex;gap:10px;justify-content:space-between;margin-top:24px;flex-wrap:wrap}
+  button{font-family:var(--font-ui);font-size:15px;font-weight:700;border:none;border-radius:11px;
+         padding:12px 22px;cursor:pointer;transition:.18s;min-height:46px}
+  .btn-ghost{background:#fff;color:var(--ink-soft);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--blue);color:var(--blue-deep)}
+  .btn-primary{background:var(--blue);color:#fff;box-shadow:var(--shadow)}
+  .btn-primary:hover{background:var(--blue-deep)}
+  .btn-green{background:var(--green);color:#fff}
+  .btn-green:hover{filter:brightness(.94)}
+
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.compare{grid-template-columns:1fr}}
+  .col{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .col .hd{padding:11px 15px;font-size:14px;font-weight:700;color:#fff;background:var(--ink-soft)}
+  .col.new .hd{background:var(--blue)}
+  .col .bd{padding:17px 18px;font-family:var(--font-kai);font-size:18px;line-height:2;min-height:180px;white-space:pre-wrap;word-break:break-word}
+  .ins-blue{color:var(--blue-deep);background:var(--blue-soft);border-radius:5px;padding:1px 3px}
+  .ins-green{color:var(--green);background:var(--green-soft);border-radius:5px;padding:1px 3px;text-decoration:underline wavy #9ACFB1}
+  .del-red{color:var(--red);background:var(--red-soft);border-radius:5px;padding:1px 3px;text-decoration:line-through}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin:12px 0 0;color:var(--ink-soft)}
+  .legend i{width:13px;height:13px;border-radius:4px;display:inline-block;margin-right:5px;vertical-align:-2px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+         background:var(--ink);color:#fff;padding:11px 22px;border-radius:999px;font-size:14px;
+         opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .note{font-size:12px;color:var(--ink-soft);margin-top:8px}
+  .mini{font-size:12px;color:var(--ink-soft);font-weight:400}
+  textarea[readonly]{background:var(--blue-pale);border-style:dashed;color:var(--ink);cursor:default}
+  textarea[readonly]:focus{border-color:var(--line);box-shadow:none}
+  .paste-box{border:1.5px dashed var(--line);border-radius:13px;padding:14px 16px;margin-top:14px;background:var(--blue-pale)}
+  .paste-box[hidden]{display:none}
+  .paste-box textarea{background:#fff;margin:8px 0 10px}
+  .final-box{border:2px dashed var(--blue);background:#fff;margin-top:18px;padding:16px 18px}
+  .final-box .fl{margin-top:0;color:var(--blue-deep)}
+  .final-box .en{color:var(--ink-soft);font-size:11px;font-weight:400}
+  .final-box textarea{font-size:17px;min-height:128px}
+  .final-box .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .gen-preview{border:1.5px solid var(--blue);border-radius:14px;overflow:hidden;margin:12px 0 16px}
+  .gen-preview[hidden]{display:none}
+  .gen-hd{padding:11px 15px;font-size:14px;font-weight:700;color:#fff;background:var(--blue-deep)}
+  .gen-bd{padding:17px 18px;font-family:var(--font-kai);font-size:18px;line-height:2;min-height:90px;
+    white-space:pre-wrap;word-break:break-word;background:#fff}
+  .gen-actions{padding:0 16px 14px;background:#fff;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .lock-note{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--blue-deep);background:var(--blue-soft);border-radius:999px;padding:5px 12px;margin-top:9px}
+  .step-chip.locked{opacity:.5;cursor:not-allowed}
+  .step-chip.ready{cursor:pointer}
+
+  /* 左原文 / 右操作 */
+  .work{display:grid;grid-template-columns:minmax(290px,34%) 1fr;gap:18px;align-items:stretch}
+  .work[hidden]{display:none}
+  .origin-pane .sticky{position:sticky;top:14px;background:#fff;border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow);padding:19px 20px;
+    max-height:calc(100vh - 28px);overflow-y:auto;overscroll-behavior:contain}
+  .pinned{background:#fff;border:2px solid var(--blue);border-radius:13px;padding:12px 13px;
+    margin:10px 0;box-shadow:0 4px 14px rgba(74,127,193,.14);
+    position:sticky;top:0;z-index:2}
+  .pinned[hidden],[data-hide]{display:none}
+  .pinned-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+  .pinned .tag{font-size:11px;color:#fff;background:var(--amber);border-radius:999px;padding:2px 9px}
+  .pin-desc{font-size:12px;color:var(--ink-soft);margin-top:6px}
+  .pin-fix{font-size:12px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);
+    color:var(--blue-deep);line-height:1.65}
+  .pin-badge{display:inline-block;font-size:10px;background:var(--blue-soft);border-radius:999px;
+    padding:2px 7px;margin-right:5px;font-weight:700}
+  .origin-hd{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:11px}
+  .origin-title{font-size:15px;font-weight:700;color:var(--blue-deep)}
+  .origin-hd .tag{font-size:11px;color:#fff;background:var(--amber);border-radius:999px;padding:3px 10px}
+  .origin-text{font-family:var(--font-kai);font-size:17px;line-height:1.95;color:var(--ink);
+    background:var(--blue-pale);border:1.5px dashed var(--line);border-radius:12px;
+    padding:15px 16px;white-space:pre-wrap;word-break:break-word}
+  .ops .panel{margin-bottom:14px}
+  @media(max-width:860px){
+    .work{grid-template-columns:1fr}
+    .origin-pane{position:sticky;top:8px;z-index:5;background:#fff;border-radius:14px;
+      box-shadow:var(--shadow);padding:3px;max-height:48vh;overflow-y:auto;overscroll-behavior:contain}
+    .origin-pane .sticky{position:static;padding:13px 15px;max-height:none;overflow:visible}
+    .origin-text{font-size:15px;line-height:1.8;max-height:110px;overflow:auto}
+    .left-cards{max-height:120px}
+  }
+
+  /* 模式切換、雙語要求、左側卡片 */
+  .mode-switch{display:flex;gap:7px;margin-left:auto}
+  .mode{border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);border-radius:11px;
+        padding:7px 12px;font-size:12px;line-height:1.25;cursor:pointer;min-height:42px}
+  .mode small{display:block;font-size:10px;opacity:.75}
+  .mode.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .req-card{background:var(--blue-pale);border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin:12px 0}
+  .req-card h3{font-size:13px;margin:0 0 8px;color:var(--blue-deep)}
+  .req-row{display:flex;gap:8px;align-items:baseline;font-size:12px;margin:4px 0;color:var(--ink)}
+  .req-row .n{width:19px;height:19px;flex:none;border-radius:50%;background:var(--blue);color:#fff;
+              font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+  .req-row .en{color:var(--ink-soft);font-size:11px}
+  .kw-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .kw{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 9px;font-size:11px;color:var(--blue-deep)}
+  .left-cards{max-height:172px;overflow-y:auto;margin:10px 0 4px;padding-right:4px}
+  .mini-card{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:#fff;
+             border-radius:10px;padding:7px 9px;margin-bottom:6px;cursor:pointer;text-align:left;font-size:12px;color:var(--ink)}
+  .mini-card:hover{border-color:var(--blue);background:var(--blue-soft)}
+  .mini-card.on{border-color:var(--blue);background:var(--blue-soft);font-weight:700}
+  .mini-card .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:none}
+  .mini-card .dot.red{background:var(--red)} .mini-card .dot.blue{background:var(--blue)} .mini-card .dot.green{background:var(--green)}
+  .generic-box input[type=text]{font-family:var(--font-ui);font-size:16px;padding:11px 13px;margin:6px 0 12px}
+  .generic-box textarea{font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+      </svg>
+    </div>
+    <div>
+      <h1>高潮段小助手 <span class="mini">Climax Fixer</span></h1>
+      <div class="sub">選段後，七步在同一頁完成 · 五種行為句 × 四類心理描寫 × 回扣主題</div>
+    </div>
+    <div class="mode-switch">
+      <button class="mode on" id="modeHappy">高興主題<small>Happy topic</small></button>
+      <button class="mode" id="modeGeneric">通用自查<small>Any topic</small></button>
+    </div>
+  </header>
+
+  <div class="steps" id="steps"></div>
+
+  <!-- STEP 1 -->
+  <section class="panel" id="step1" data-step="1">
+    <h2><span class="num">1</span>選一段來改 <span class="mini">Choose a paragraph</span></h2>
+    <p class="hint" id="hint1">選一個例子，或貼上自己的高潮段。例子已匿名，只顯示問題類型。</p>
+    <div class="goal" id="goal1">目標：先選准高潮那一段。選好後，例子卡片和原文會固定在左邊，右邊一次列出六步。</div>
+    <div class="req-card">
+      <h3>高潮段要求 / Climax checklist</h3>
+      <div class="req-list" data-req></div>
+      <div class="kw-row" data-kw></div>
+    </div>
+    <div class="examples" id="examples"></div>
+    <textarea id="original" rows="7" readonly hidden></textarea>
+    <div class="note" id="exampleNote">提示：例子已縮短為 3–4 句；學生原字句盡量保留，以便對比。</div>
+    <div class="actions" style="margin-top:14px" id="ownToggleRow">
+      <button class="btn-ghost" id="ownToggle">＋ 貼上自己的高潮段</button>
+    </div>
+    <div class="paste-box" id="pasteBox" hidden>
+      <label class="fl" style="margin-top:0">貼上你的高潮段（確認後會固定在左邊，不可直接修改）</label>
+      <textarea id="ownInput" rows="4" placeholder="把作文中的高潮段貼在這裡……"></textarea>
+      <button class="btn-primary" id="ownConfirm">確認使用這段</button>
+    </div>
+    <div class="paste-box generic-box" id="genericBox" hidden>
+      <label class="fl" style="margin-top:0">題目關鍵詞 / Topic keyword</label>
+      <input type="text" id="topicInput" placeholder="例如：一件令我印象深刻的事 / impressive">
+      <label class="fl">貼上任何題目的高潮段 / Paste your paragraph</label>
+      <textarea id="genericInput" rows="4" placeholder="把作文中的高潮段貼在這裡……"></textarea>
+      <button class="btn-primary" id="genericStart">開始自查 / Start check</button>
+    </div>
+  </section>
+
+  <div class="work" id="work" hidden>
+    <aside class="origin-pane">
+      <div class="sticky">
+        <div class="req-card" style="margin-top:0">
+          <h3>高潮段要求 / Climax checklist</h3>
+          <div class="req-list" data-req></div>
+          <div class="kw-row" data-kw></div>
+        </div>
+        <div class="pinned" id="pinnedExample" hidden>
+          <div class="pinned-hd"><span class="tag" id="pinTag"></span><b id="pinTitle"></b></div>
+          <div class="pin-desc" id="pinDesc"></div>
+          <div class="pin-fix"><span class="pin-badge">改法 / How to fix</span><span id="pinFix"></span></div>
+        </div>
+        <div class="origin-hd" id="examplesHd">
+          <span class="origin-title">例子卡片 / Examples（點選切換）</span>
+        </div>
+        <div class="left-cards" id="leftCards"></div>
+        <div class="origin-hd">
+          <span class="origin-title">原文句段（唯讀）/ Original text</span>
+          <span class="tag" id="originTag"></span>
+        </div>
+        <div class="origin-text" id="originText">請先選段</div>
+        <div class="lock-note">🔒 原文不可直接修改，請在右邊補充和改寫。</div>
+        <button class="btn-ghost" id="reselectBtn" style="margin-top:12px">🔄 重新選段 / Reset</button>
+      </div>
+    </aside>
+    <div class="ops">
+
+  <!-- STEP 2 -->
+  <section class="panel" id="step2" data-step="2" hidden>
+    <h2><span class="num">2</span>標記：已有哪種行為句？</h2>
+    <p class="hint">點選原文中<b>已經用到</b>的行為句。未點選的，就是你要補的。</p>
+    <div class="goal" id="goal2">高分標準：高潮段至少用上 <b>5 種</b>不同行為句（人看、人說、人聽、人動、人想、人感）。</div>
+    <div class="counter" id="behCount">已標記 0 / 6 種</div>
+    <div class="toggle-grid" id="behToggles"></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="panel" id="step3" data-step="3" hidden>
+    <h2><span class="num">3</span>補充：缺少的行為句</h2>
+    <p class="hint">為上一步未標記的類別，各補一句。紅色標示的就是缺少的。改動第 2 步後，這裡會即時更新。</p>
+    <div class="goal">小貼士：行為句要寫「細節」，不要只寫「我很開心」。</div>
+    <div id="behFills"></div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="panel" id="step4" data-step="4" hidden>
+    <h2><span class="num">4</span>標記：已有哪種心理描寫？</h2>
+    <p class="hint">點選原文中<b>已經用到</b>的心理描寫。未點選的，就是你要補的。</p>
+    <div class="goal" id="goal4">高分標準：心情詞、內心獨白、神態、動作暗示，<b>四類都要有</b>。</div>
+    <div class="counter" id="psyCount">已標記 0 / 4 類</div>
+    <div class="toggle-grid" id="psyToggles"></div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="panel" id="step5" data-step="5" hidden>
+    <h2><span class="num">5</span>補充：缺少的心理描寫</h2>
+    <p class="hint">點選詞庫或自己打字。心情詞、神態、動作可點選；內心獨白自己寫。改動第 4 步後，這裡會即時更新。</p>
+    <div class="goal" id="goal5">重點：讓讀者「看見」你的高興，而不是只看到「高興」兩個字。</div>
+    <div id="psyFills"></div>
+  </section>
+
+  <!-- STEP 6 -->
+  <section class="panel" id="step6" data-step="6" hidden>
+    <h2><span class="num">6</span>改寫：離題句回扣主題</h2>
+    <p class="hint">把偏離「高興」的句子改寫。先貼出離題句，再選一種句式改寫。</p>
+    <div class="goal" id="goal6">四種回扣方法：<b>因果</b>（因為…所以高興）、<b>轉折</b>（本以為…沒想到…）、<b>細節</b>（看着…忍不住…）、<b>主題回扣</b>（這刻才明白…）。</div>
+    <label class="fl" id="offLabel">① 離題句（原文中偏離「高興」的那句）</label>
+    <textarea id="offtopic" rows="3" placeholder="例如：雖然得到亞軍，但我還是感到滿足。"></textarea>
+    <label class="fl">② 選一種回扣句式（點選後會填入下方，再改成自己的話）</label>
+    <div class="patterns" id="patterns"></div>
+    <label class="fl">③ 你的改寫句</label>
+    <textarea id="rewrite" rows="3" placeholder="點選上面的句式後，在這裡改成自己的句子……"></textarea>
+    <div class="note">改寫句會在最後以<span class="ins-green">綠色</span>顯示；補充句以<span class="ins-blue">藍色</span>顯示。</div>
+  </section>
+
+  <!-- STEP 7 -->
+  <section class="panel" id="step7" data-step="7" hidden>
+    <h2><span class="num">7</span>生成 → 調整語序 → 定稿對比</h2>
+    <p class="hint">① 一鍵生成句段　② 複製到文本框，自己調整語序　③ 按「定稿」　④ 才會與原文對比並標出變化。</p>
+    <div class="goal" id="goal7">檢查：行為句夠不夠 5 種？四類心理描寫齊了嗎？最後有沒有扣回「高興」？</div>
+
+    <button class="btn-primary" id="genBtn">⚡ 一鍵生成修改後句段 / Generate draft</button>
+    <div class="gen-preview" id="genPreview" hidden>
+      <div class="gen-hd">① 生成的句段 / Generated draft <span class="mini">句序可能未通順，請複製到下方文本框調整</span></div>
+      <div class="gen-bd" id="genText"></div>
+      <div class="btn-row gen-actions">
+        <button class="btn-ghost" id="copyGenBtn">複製生成句段 / Copy draft</button>
+        <button class="btn-ghost" id="fillFromGen">⬇ 複製到文本框 / Copy into box</button>
+      </div>
+    </div>
+
+    <div class="paste-box final-box" id="finalBox">
+      <label class="fl" style="margin-top:0">② 調整語序對話框 / Final editing box <span class="en">自己排好句子先後次序</span></label>
+      <p class="note" style="margin:0 0 4px">把上面生成的句段複製到這裡，自己調整語序，寫成通順的一段話。完成後按「定稿」，才會和原文對比。<br><span class="en">Copy the draft here, reorder the sentences, then press Finalise to see the comparison.</span></p>
+      <textarea id="finalInput" rows="6" placeholder="在這裡貼上調整語序後的一段句子…… / Paste your final paragraph here..."></textarea>
+      <div class="btn-row">
+        <button class="btn-primary" id="finalizeBtn">✅ 定稿並對比 / Finalise &amp; compare</button>
+        <button class="btn-green" id="copyFinalBtn" hidden>複製定稿 / Copy final</button>
+      </div>
+    </div>
+
+    <div class="compare" id="compareBox" hidden>
+      <div class="col">
+        <div class="hd">原文（修改前）/ Original</div>
+        <div class="bd" id="outOld"></div>
+      </div>
+      <div class="col new">
+        <div class="hd">定稿（調整後）/ Final</div>
+        <div class="bd" id="outNew"></div>
+      </div>
+    </div>
+    <div class="legend" id="compareLegend" hidden>
+      <span><i style="background:var(--red-soft)"></i>紅色刪除線＝原文中被刪或調動</span>
+      <span><i style="background:var(--green-soft)"></i>綠色底線＝定稿中新增或改寫</span>
+      <span><i style="background:var(--blue-soft)"></i>藍色＝生成時加入的補充句</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn-ghost" id="backGen">← 返回第 6 步修改</button>
+      <button class="btn-green" id="copyBtn">複製定稿 / Copy final</button>
+    </div>
+  </section>
+    </div><!-- /ops -->
+  </div><!-- /work -->
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- 七個匿名例子（每個 3–4 句） ---------- */
+const EXAMPLES = [
+  {tag:"平鋪直敘型", tone:"blue", title:"例子一", desc:"記述景點，沒有高潮",
+   fix:"選最刺激的一刻，補動作、神態、心想，最後寫「我高興得……」。",
+   text:"我們到了海洋公園的入口，我飛快地跑進去。我們沿着小路走，看到了很多美食攤。穿過美食街後，我們到了「深海火車」，一分鐘就到了山頂。最後，我和爸爸媽媽依依不捨地離開了海洋公園。"},
+  {tag:"只寫海豚表演", tone:"blue", title:"例子二", desc:"只記表演，沒有寫高興",
+   fix:"寫你看到海豚時的反應：拍手、呼叫、心想，最後扣回高興。",
+   text:"我們看完企鵝時，就趕着去看海豚表演。牠們跳來跳去，奶奶驚嘆得忍不住拍起手來。我看着可愛的海豚，覺得十分有趣。"},
+  {tag:"只寫勇敢", tone:"green", title:"例子三", desc:"重心在保護妹妹",
+   fix:"把保護妹妹一刻寫成高潮：你說的話＋妹妹的反應＋你心裏的感覺。",
+   text:"到了晚上，我們挑戰了一個古古怪怪的鬼屋。我看見妹妹滿頭大汗，心想：妹妹年紀小，我一定要好好保護她。我輕拍她的頭，一邊安慰道：「不用怕，姐姐在這裏陪你。」最後，我們勇敢地走完這個鬼屋。"},
+  {tag:"寫幸運", tone:"red", title:"例子四", desc:"只寫幸運、沒扣高興",
+   fix:"保留送爺爺的情節，但寫清楚你為什麼幫人之後反而更高興。",
+   text:"結果我就這樣玩上了過山車，我真的感到幸運，幸運到我以為我被幸運之神眷顧了。玩完後我們立刻跑向大門，突然一個老爺爺走來問路，表情很著急。我猶豫不決地看着朋友們，還是把爺爺送到上車的地點。沒想到他給了我一張門票，我頓時心花怒放。"},
+  {tag:"寫感恩", tone:"amber", title:"例子五", desc:"只寫感恩",
+   fix:"用神態和動作寫高分一刻，不要把「感恩」當結尾，補回高興。",
+   text:"派卷子的那天，我看到卷上的高分，手忍不住微微顫抖。得知我的遊記取得高分時，我感到意想不到和非常感恩。這份好成績離不開我自己的付出、老師的教導和媽媽的陪伴。"},
+  {tag:"被誤會後道歉", tone:"blue", title:"例子六", desc:"只寫欣慰",
+   fix:"把聽到道歉的一刻寫細：看到甚麼、聽到甚麼、心裏想甚麼，再寫高興。",
+   text:"下午，她拿着兩支玉桂狗來找我。她說：「對不起，我拿的筆是你的，我的筆掉了進書包裡。」聽到她的道歉後，我的心裡感到了一絲欣慰。"},
+  {tag:"得獎滿足", tone:"amber", title:"例子七", desc:"滿足較抽象，欠高興",
+   fix:"把「滿足」改成具體高興：嘴角、手腳的動作＋內心獨白。",
+   text:"最後我自信滿滿地唱完歌曲，還得到了熱烈的掌聲。我感到十分開心，忍不住邊走邊跳舞，心像吃了蜜糖一樣甜。雖然得到亞軍，但我還是感到滿足。"}
+];
+
+/* ---------- 雙語要求與必要關鍵字詞 ---------- */
+const REQS = [
+  {zh:"不少於 5 種行為句", en:"At least 5 types of action sentences"},
+  {zh:"4 種心理描寫", en:"4 types of inner description"},
+  {zh:"緊扣主題", en:"Stay on the topic"},
+  {zh:"必要關鍵字詞（5 個）", en:"5 must-use keywords"},
+  {zh:"中英對照，容易明白", en:"Bilingual support"}
+];
+const KEYWORDS = ["看 see","說 say","聽 hear","想 think","感 feel"];
+
+/* ---------- 詞庫 ---------- */
+const BANK = {
+  心情詞:["高興得手舞足蹈","心花怒放","興奮不已","欣喜若狂","甜得像吃了蜜糖","喜滋滋","無比喜悅","自豪","暖洋洋","開心得合不攏嘴"],
+  內心獨白:["我心想：終於做到了！","我在心裏對自己說：我做到了！","我心裏不停地喊：太好了！","我暗暗地想：這真是最棒的一刻。","我自言自語：我真的好高興！"],
+  神態:["笑得合不攏嘴","眼睛睜得大大的","嘴角忍不住上揚","眉開眼笑","眼眶泛紅","臉上綻開燦爛的笑容","激動得說不出話"],
+  動作暗示:["抱着娃娃跳起來","忍不住拍手大叫","緊緊握住獎盃","蹦蹦跳跳地回家","拉着媽媽的手晃了晃","一把抱住爸爸","連聲說謝謝"]
+};
+const PSY_TYPES = [
+  {key:"心情詞", desc:"直接寫出情緒 / feeling word：高興、興奮"},
+  {key:"內心獨白", desc:"我心想：…… / inner thought"},
+  {key:"神態", desc:"臉上的表情 / facial expression：眉開眼笑"},
+  {key:"動作暗示", desc:"用動作表現心情 / action hint：跳起來、拍手"}
+];
+const BEH_TYPES = [
+  {key:"人看", desc:"眼睛看到 / I see：樣子、顏色、動作"},
+  {key:"人說", desc:"人物說話 / I say：加引號"},
+  {key:"人聽", desc:"耳朵聽到 / I hear：聲音、話語"},
+  {key:"人動", desc:"身體動作 / I do：跑、拿、抱"},
+  {key:"人想", desc:"心裡想法 / I think：我心想……"},
+  {key:"人感", desc:"感受到 / I feel：高興、緊張"}
+];
+const PATTERNS = [
+  {key:"因果", text:"因為＿＿＿＿＿＿，所以我高興得＿＿＿＿＿＿。"},
+  {key:"轉折", text:"本以為＿＿＿＿＿，沒想到＿＿＿＿＿，我高興得＿＿＿＿。"},
+  {key:"細節", text:"看着＿＿＿＿＿＿，我忍不住＿＿＿＿＿＿，心裏＿＿＿＿＿＿。"},
+  {key:"主題回扣", text:"這一刻我才明白：＿＿＿＿＿＿，才是最令我高興的事。"}
+];
+
+/* ---------- 狀態 ---------- */
+const state = {selected:false, generic:false, topic:"高興", beh:{}, behFill:{}, psy:{}, psyFill:{}, pattern:"",
+               generated:false, generatedText:"", finalized:false, finalText:""};
+BEH_TYPES.forEach(t=>{state.beh[t.key]=false;state.behFill[t.key]=""});
+PSY_TYPES.forEach(t=>{state.psy[t.key]=false;state.psyFill[t.key]=""});
+
+const $ = s=>document.querySelector(s);
+const $$ = s=>Array.from(document.querySelectorAll(s));
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- 建立介面 ---------- */
+function buildSteps(){
+  const names=["選段","標行為句","補行為句","標心理","補心理","改離題句","生成對比"];
+  $("#steps").innerHTML = names.map((n,i)=>
+    `<div class="step-chip" data-go="${i+1}"><b>${i+1}</b>${n}</div>`).join("");
+  $$(".step-chip").forEach(c=>c.onclick=()=>jump(+c.dataset.go));
+}
+function buildExamples(){
+  $("#examples").innerHTML = EXAMPLES.map((e,i)=>
+    `<button class="ex-card" data-i="${i}">
+       <span class="tag ${e.tone}">${e.tag}</span>
+       <div class="t">${e.title}</div><div class="d">${e.desc}</div>
+     </button>`).join("");
+  $("#leftCards").innerHTML = EXAMPLES.map((e,i)=>
+    `<button class="mini-card" data-i="${i}"><span class="dot ${e.tone}"></span>${e.title}　${e.tag}</button>`).join("");
+  const pick = i=>{
+    $$(".ex-card, .mini-card").forEach(x=>x.classList.remove("sel","on"));
+    $$(`[data-i="${i}"]`).forEach(x=>x.classList.add(x.classList.contains("ex-card")?"sel":"on"));
+    const e = EXAMPLES[i];
+    $("#original").value = e.text;
+    selectParagraph(e.title, e.tag, e);
+  };
+  $$(".ex-card, .mini-card").forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+}
+function renderReq(){
+  const reqHtml = REQS.map((r,i)=>
+    `<div class="req-row"><span class="n">${i+1}</span><span>${r.zh}<br><span class="en">${r.en}</span></span></div>`).join("");
+  const kwHtml = KEYWORDS.map(k=>`<span class="kw">${k}</span>`).join("");
+  $$("[data-req]").forEach(el=>el.innerHTML=reqHtml);
+  $$("[data-kw]").forEach(el=>el.innerHTML=kwHtml);
+}
+function buildToggles(){
+  $("#behToggles").innerHTML = BEH_TYPES.map(t=>
+    `<div class="toggle" data-k="${t.key}"><div class="box"></div><div>
+       <div class="tt">${t.key}</div><div class="dd">${t.desc}</div></div></div>`).join("");
+  $$("#behToggles .toggle").forEach(el=>el.onclick=()=>{
+    const k=el.dataset.k; state.beh[k]=!state.beh[k];
+    el.classList.toggle("on",state.beh[k]); el.classList.remove("miss");
+    el.querySelector(".box").textContent = state.beh[k] ? "✓" : "";
+    updateCount(); buildFills(); updateChips();
+  });
+  $("#psyToggles").innerHTML = PSY_TYPES.map(t=>
+    `<div class="toggle" data-k="${t.key}"><div class="box"></div><div>
+       <div class="tt">${t.key}</div><div class="dd">${t.desc}</div></div></div>`).join("");
+  $$("#psyToggles .toggle").forEach(el=>el.onclick=()=>{
+    const k=el.dataset.k; state.psy[k]=!state.psy[k];
+    el.classList.toggle("on",state.psy[k]); el.classList.remove("miss");
+    el.querySelector(".box").textContent = state.psy[k] ? "✓" : "";
+    updateCount(); buildFills(); updateChips();
+  });
+}
+function updateCount(){
+  const bn=Object.values(state.beh).filter(Boolean).length;
+  $("#behCount").textContent = `已標記 ${bn} / 6 種` + (bn>=5 ? "　✓ 已達標準" : `　還差 ${5-bn} 種`);
+  const pn=Object.values(state.psy).filter(Boolean).length;
+  $("#psyCount").textContent = `已標記 ${pn} / 4 類` + (pn>=4 ? "　✓ 已達標準" : `　還差 ${4-pn} 類`);
+  updateChips();
+}
+function buildFills(){
+  $("#behFills").innerHTML = BEH_TYPES.map(t=>{
+    const miss=!state.beh[t.key];
+    return `<div class="fill-row" data-k="${t.key}" style="${miss?"":"opacity:.45;pointer-events:none"}">
+      <div class="q">${miss?"● 缺少":"○ 已有"}　${t.key}：${t.desc}</div>
+      <input type="text" data-k="${t.key}" placeholder="補充一句${t.key}的細節……" value="${esc(state.behFill[t.key])}">
+    </div>`;
+  }).join("");
+  $$("#behFills input").forEach(inp=>inp.oninput=e=>state.behFill[e.target.dataset.k]=e.target.value);
+  $("#psyFills").innerHTML = PSY_TYPES.map(t=>{
+    const miss=!state.psy[t.key];
+    const chips = BANK[t.key].map(w=>`<span class="chip" data-k="${t.key}" data-w="${w}">${w}</span>`).join("");
+    return `<div class="fill-row" data-k="${t.key}" style="${miss?"":"opacity:.45;pointer-events:none"}">
+      <div class="q">${miss?"● 缺少":"○ 已有"}　${t.key}</div>
+      <div class="chips">${chips}</div>
+      <textarea rows="2" data-k="${t.key}" placeholder="${t.key==="內心獨白"?"寫出我心想：……":"點選詞庫或自己打字……"}">${esc(state.psyFill[t.key])}</textarea>
+    </div>`;
+  }).join("");
+  $$("#psyFills .chip").forEach(c=>c.onclick=()=>{
+    const k=c.dataset.k, w=c.dataset.w, ta=$(`#psyFills textarea[data-k="${k}"]`);
+    ta.value = ta.value ? ta.value.replace(/[，,]\s*$/,"")+"，"+w : w;
+    state.psyFill[k]=ta.value; ta.focus();
+  });
+  $$("#psyFills textarea").forEach(ta=>ta.oninput=e=>state.psyFill[e.target.dataset.k]=e.target.value);
+}
+function currentPatterns(){
+  const t = state.topic;
+  return [
+    {key:"因果", text:`因為＿＿＿＿＿＿，所以我特別感到「${t}」。`},
+    {key:"轉折", text:`本以為＿＿＿＿＿，沒想到＿＿＿＿＿，那一刻真正令我「${t}」。`},
+    {key:"細節", text:`看着＿＿＿＿＿＿，我忍不住＿＿＿＿＿＿，心裏滿是「${t}」。`},
+    {key:"主題回扣", text:`這一刻我才明白：＿＿＿＿＿＿，才是最令我「${t}」的事。`}
+  ];
+}
+function buildPatterns(){
+  $("#patterns").innerHTML = currentPatterns().map(p=>
+    `<div class="pat" data-k="${p.key}"><div class="pt">${p.key}</div><div class="ps">${p.text}</div></div>`).join("");
+  $$(".pat").forEach(el=>el.onclick=()=>{
+    $$(".pat").forEach(x=>x.classList.remove("sel")); el.classList.add("sel");
+    state.pattern=el.dataset.k;
+    $("#rewrite").value = currentPatterns().find(p=>p.key===state.pattern).text;
+    $("#rewrite").focus(); updateChips();
+  });
+  $("#rewrite").oninput = e=>updateChips();
+}
+
+/* ---------- 流程：選段後同頁展開全部步驟 ---------- */
+function revealSteps(){
+  if(state.selected) return;
+  state.selected=true;
+  $("#step1").hidden=true;
+  $("#work").hidden=false;
+  for(let i=2;i<=7;i++) $("#step"+i).hidden=false;
+  buildFills(); updateChips();
+}
+function selectParagraph(label, tag, ex){
+  $("#originText").textContent = $("#original").value;
+  $("#originTag").textContent = tag || "自己的句段";
+  const pin = $("#pinnedExample");
+  if(state.generic){
+    pin.hidden = true;
+  } else {
+    pin.hidden = false;
+    $("#pinTag").textContent = ex ? ex.tag : "自己的句段";
+    $("#pinTag").className = "tag " + (ex ? ex.tone : "blue");
+    $("#pinTitle").textContent = ex ? ex.title : "你的高潮段";
+    $("#pinDesc").textContent = ex ? ex.desc : "貼上的原文句段";
+    $("#pinFix").textContent = ex ? ex.fix
+      : "按右邊六步補足 5 種行為句、4 類心理描寫，最後扣回「高興」。";
+  }
+  revealSteps();
+  toast(state.generic ? "已載入"+label+"：要求與原文固定在左邊" : "已載入"+label+"：例子卡與改法提示會一直留在左邊");
+}
+function jump(n){
+  if(n===1 && state.selected){ resetAll(); return; }
+  if(n>1 && !state.selected){ toast("請先選一段，再跳至步驟"); return; }
+  const el=$("#step"+n);
+  if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function updateChips(){
+  const bn=Object.values(state.beh).filter(Boolean).length;
+  const pn=Object.values(state.psy).filter(Boolean).length;
+  const checks=[
+    state.selected,
+    bn>=5,
+    Object.values(state.behFill).some(v=>(v||"").trim()),
+    pn>=4,
+    Object.values(state.psyFill).some(v=>(v||"").trim()),
+    !!$("#rewrite").value.trim(),
+    state.finalized
+  ];
+  $$(".step-chip").forEach((c,i)=>{
+    const n=i+1;
+    c.classList.toggle("locked", n>1 && !state.selected);
+    c.classList.toggle("ready", state.selected || n===1);
+    c.classList.toggle("done", !!checks[i]);
+  });
+}
+function resetAll(){
+  state.selected=false; state.beh={}; state.behFill={}; state.psy={}; state.psyFill={}; state.pattern="";
+  state.generated=false; state.generatedText=""; state.finalized=false; state.finalText="";
+  BEH_TYPES.forEach(t=>{state.beh[t.key]=false;state.behFill[t.key]=""});
+  PSY_TYPES.forEach(t=>{state.psy[t.key]=false;state.psyFill[t.key]=""});
+  $("#original").value=""; $("#offtopic").value=""; $("#rewrite").value=""; $("#ownInput").value=""; $("#finalInput").value="";
+  $("#pasteBox").hidden=true;
+  $("#originText").textContent="請先選段"; $("#originTag").textContent="";
+  $("#step1").hidden=false; $("#work").hidden=true;
+  for(let i=2;i<=7;i++) $("#step"+i).hidden=true;
+  $$(".ex-card, .mini-card").forEach(x=>x.classList.remove("sel","on"));
+  $$(".pat").forEach(x=>x.classList.remove("sel"));
+  $$("#behToggles .toggle, #psyToggles .toggle").forEach(el=>{
+    el.classList.remove("on","miss"); el.querySelector(".box").textContent="";
+  });
+  $("#genPreview").hidden=true; $("#genText").innerHTML="";
+  $("#compareBox").hidden=true; $("#compareLegend").hidden=true; $("#copyFinalBtn").hidden=true;
+  $("#outOld").innerHTML=""; $("#outNew").innerHTML="";
+  updateCount(); updateChips();
+  window.scrollTo({top:0,behavior:"smooth"});
+  toast("已清空，可重新選段");
+}
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),1900);
+}
+
+/* ---------- 生成草稿（未定稿前不出現對比） ---------- */
+function generate(){
+  const original = $("#original").value.trim();
+  const off = $("#offtopic").value.trim();
+  const rw = $("#rewrite").value.trim();
+  let parts = [];
+  if(off && rw && original.includes(off)){
+    const idx = original.indexOf(off);
+    parts.push(esc(original.slice(0,idx)));
+    parts.push(`<span class="ins-green">${esc(rw)}</span>`);
+    parts.push(esc(original.slice(idx+off.length)));
+  } else {
+    parts.push(esc(original));
+    if(rw) parts.push(`<span class="ins-green">${esc(rw)}</span>`);
+  }
+  const adds = [];
+  BEH_TYPES.forEach(t=>{ const v=(state.behFill[t.key]||"").trim(); if(v) adds.push(`<span class="ins-blue">${esc(v)}</span>`); });
+  PSY_TYPES.forEach(t=>{ const v=(state.psyFill[t.key]||"").trim(); if(v) adds.push(`<span class="ins-blue">${esc(v)}</span>`); });
+  if(adds.length) parts.push("\n"+adds.join(""));
+
+  state.generated=true; state.generatedText=plainResult();
+  state.finalized=false; state.finalText="";
+  $("#genText").innerHTML = parts.join("") || "（尚未輸入原文）";
+  $("#genPreview").hidden=false;
+  $("#finalInput").value="";
+  $("#compareBox").hidden=true; $("#compareLegend").hidden=true; $("#copyFinalBtn").hidden=true;
+  updateChips();
+  toast("已生成草稿，請複製到文本框調整語序");
+}
+
+/* ---------- 逐字差異標色（最長共同子序列） ---------- */
+function diffHtml(oldStr, newStr){
+  const a=Array.from(oldStr||""), b=Array.from(newStr||"");
+  const n=a.length, m=b.length;
+  const dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--)
+    dp[i][j] = a[i]===b[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j],dp[i][j+1]);
+  let i=0,j=0; const oldOps=[], newOps=[];
+  while(i<n && j<m){
+    if(a[i]===b[j]){ oldOps.push(["same",a[i]]); newOps.push(["same",b[j]]); i++; j++; }
+    else if(dp[i+1][j]>=dp[i][j+1]){ oldOps.push(["del",a[i]]); i++; }
+    else { newOps.push(["add",b[j]]); j++; }
+  }
+  while(i<n) oldOps.push(["del",a[i++]]);
+  while(j<m) newOps.push(["add",b[j++]]);
+  const render=ops=>{
+    let out="", cur=null, buf="";
+    const flush=()=>{
+      if(!buf) return;
+      out += cur==="same" ? esc(buf)
+           : `<span class="${cur==="del"?"del-red":"ins-green"}">${esc(buf)}</span>`;
+      buf="";
+    };
+    ops.forEach(([t,ch])=>{ if(t!==cur){ flush(); cur=t; } buf+=ch; });
+    flush(); return out;
+  };
+  return [render(oldOps), render(newOps)];
+}
+
+/* ---------- 定稿後才比較 ---------- */
+function finalize(){
+  const txt=finalText();
+  if(!txt){ toast("請先把草稿放進文本框，調整語序後再定稿"); $("#finalInput").focus(); return; }
+  state.finalized=true; state.finalText=txt;
+  const [oldHtml,newHtml]=diffHtml($("#original").value.trim(), txt);
+  $("#outOld").innerHTML=oldHtml || "（尚未輸入原文）";
+  $("#outNew").innerHTML=newHtml;
+  $("#compareBox").hidden=false; $("#compareLegend").hidden=false; $("#copyFinalBtn").hidden=false;
+  updateChips();
+  $("#compareBox").scrollIntoView({behavior:"smooth",block:"start"});
+  toast("已定稿：紅色＝被刪或調動，綠色＝新增或改寫");
+}
+function plainResult(){
+  const original=$("#original").value.trim(), off=$("#offtopic").value.trim(), rw=$("#rewrite").value.trim();
+  let out = original;
+  if(off && rw && out.includes(off)) out = out.replace(off, rw);
+  else if(rw) out += "\n"+rw;
+  const adds=[];
+  BEH_TYPES.forEach(t=>{const v=(state.behFill[t.key]||"").trim(); if(v)adds.push(v)});
+  PSY_TYPES.forEach(t=>{const v=(state.psyFill[t.key]||"").trim(); if(v)adds.push(v)});
+  if(adds.length) out += "\n"+adds.join("");
+  return out;
+}
+
+/* ---------- 主題模式（高興／通用自查） ---------- */
+function applyTopicText(){
+  const t = state.topic;
+  if(state.generic){
+    $("#hint1").textContent="通用自查：任何題目都適用。輸入題目關鍵詞，貼上高潮段，按「開始自查」。";
+    $("#goal1").innerHTML="這裡沒有例子，只需在下方輸入題目關鍵詞、貼上自己的高潮段，右邊六步會按你的題目檢查。";
+    $("#modeHappy").classList.remove("on"); $("#modeGeneric").classList.add("on");
+    $("#genericBox").hidden=false;
+    $("#examples").hidden=true;
+    $("#exampleNote").hidden=true;
+    $("#ownToggleRow").hidden=true;
+    $("#pasteBox").hidden=true;
+    $("#examplesHd").hidden=true;
+    $("#leftCards").hidden=true;
+    $("#pinnedExample").hidden=true;
+  } else {
+    $("#hint1").textContent="選一個例子，或貼上自己的高潮段。例子已匿名，只顯示問題類型。";
+    $("#goal1").innerHTML="目標：先選准高潮那一段。選好後，例子卡和改法提示會固定在左邊，右邊一次列出六步。";
+    $("#modeHappy").classList.add("on"); $("#modeGeneric").classList.remove("on");
+    $("#genericBox").hidden=true;
+    $("#examples").hidden=false;
+    $("#exampleNote").hidden=false;
+    $("#ownToggleRow").hidden=false;
+    $("#examplesHd").hidden=false;
+    $("#leftCards").hidden=false;
+  }
+  $("#goal2").innerHTML="高分標準：高潮段至少用上 <b>5 種</b>不同行為句（人看、人說、人聽、人動、人想、人感）。<span class='mini'>At least 5 action types</span>";
+  $("#goal4").innerHTML="高分標準：心情詞、內心獨白、神態、動作暗示，<b>四類都要有</b>。<span class='mini'>All 4 inner descriptions</span>";
+  $("#goal5").innerHTML=`重點：讓讀者「看見」你的「${esc(t)}」，而不是只看到「${esc(t)}」兩個字。<span class='mini'>Show it, don't just say it</span>`;
+  $("#goal6").innerHTML=`四種回扣方法：<b>因果</b>（因為…所以「${esc(t)}」）、<b>轉折</b>（本以為…沒想到…）、<b>細節</b>（看着…忍不住…）、<b>主題回扣</b>（這刻才明白…）。`;
+  $("#offLabel").textContent=`① 離題句（原文中偏離「${t}」的那句）`;
+  $("#offtopic").placeholder=`例如：雖然得到亞軍，但我還是感到滿足。（沒有寫出「${t}」）`;
+  $("#goal7").innerHTML=`檢查：行為句夠不夠 5 種？四類心理描寫齊了嗎？最後有沒有扣回「${esc(t)}」？`;
+  buildPatterns();
+}
+
+/* ---------- 綁定 ---------- */
+buildSteps(); buildExamples(); buildToggles(); buildPatterns(); renderReq(); applyTopicText(); updateCount(); updateChips();
+$("#genBtn").onclick=generate;
+$("#backGen").onclick=()=>jump(6);
+$("#ownToggle").onclick=()=>{ $("#pasteBox").hidden=!$("#pasteBox").hidden; };
+$("#ownConfirm").onclick=()=>{
+  const v=$("#ownInput").value.trim();
+  if(!v){ toast("請先貼上高潮段"); return; }
+  $("#original").value=v;
+  $("#pasteBox").hidden=true;
+  selectParagraph("你的句段");
+};
+$("#reselectBtn").onclick=resetAll;
+$("#modeHappy").onclick=()=>{
+  if(state.selected) resetAll();
+  state.generic=false; state.topic="高興"; $("#topicInput").value="";
+  applyTopicText(); toast("已切換至高興主題 / Happy topic");
+};
+$("#modeGeneric").onclick=()=>{
+  if(state.selected) resetAll();
+  state.generic=true; state.topic=$("#topicInput").value.trim()||"主題";
+  applyTopicText(); toast("已切換至通用自查 / Any topic");
+};
+$("#topicInput").oninput=e=>{ state.topic=e.target.value.trim()||"主題"; applyTopicText(); };
+$("#genericStart").onclick=()=>{
+  const topic=$("#topicInput").value.trim();
+  if(topic) state.topic=topic;
+  const v=$("#genericInput").value.trim();
+  if(!v){ toast("請先貼上高潮段 / Please paste a paragraph"); return; }
+  $("#original").value=v;
+  selectParagraph("你的句段", "通用自查・"+state.topic);
+};
+async function copyText(txt, msg){
+  if(!txt.trim()){ toast("沒有可複製的文字"); return; }
+  try{ await navigator.clipboard.writeText(txt); toast(msg); }
+  catch(e){
+    const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove(); toast(msg);
+  }
+}
+function finalText(){ return $("#finalInput").value.trim(); }
+function invalidateFinal(){
+  if(!state.finalized) return;
+  state.finalized=false; state.finalText="";
+  $("#compareBox").hidden=true; $("#compareLegend").hidden=true; $("#copyFinalBtn").hidden=true;
+}
+$("#copyBtn").onclick=()=>{
+  if(!state.finalized){ toast("請先按「定稿並對比」"); return; }
+  copyText(state.finalText, "已複製定稿");
+};
+$("#finalInput").oninput=()=>{ invalidateFinal(); updateChips(); };
+$("#fillFromGen").onclick=()=>{
+  const src=state.generatedText || plainResult();
+  if(!src){ toast("請先按「一鍵生成」"); return; }
+  $("#finalInput").value=src;
+  invalidateFinal(); updateChips(); $("#finalInput").focus();
+  toast("已複製生成句段到文本框，請調整語序");
+};
+$("#copyGenBtn").onclick=()=>copyText(state.generatedText || plainResult(), "已複製生成的句段");
+$("#finalizeBtn").onclick=finalize;
+$("#copyFinalBtn").onclick=()=>{
+  if(!state.finalized){ toast("請先按「定稿並對比」"); return; }
+  copyText(state.finalText, "已複製定稿");
+};
+</script>
+</body>
+</html>
